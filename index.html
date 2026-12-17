@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SALOURI">
+    <meta name="theme-color" content="#09090b">
+    <title>SALOURI | Barbería — Cita Online</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #18181b; }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+        /* Date picker icon color on dark mode */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-zinc-950">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
+        <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="#inicio" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <i data-lucide="scissors" class="w-5 h-5 text-zinc-950"></i>
+                </div>
+                <span class="font-extrabold text-xl tracking-wider text-white">SALOURI</span>
+            </a>
+            <div class="flex items-center gap-2">
+                <button id="openMyBookingsBtn" class="relative flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-sm font-medium text-zinc-100 transition">
+                    <i data-lucide="calendar-check" class="w-4 h-4 text-amber-400"></i>
+                    <span>Mis Citas</span>
+                    <span id="myBookingsBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-amber-500 text-zinc-950 text-xs font-bold flex items-center justify-center">0</span>
+                </button>
+                <a href="#reservar" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-sm font-bold transition shadow-lg shadow-amber-500/20">
+                    Pedir Cita
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1">
+        <!-- Hero Section -->
+        <section id="inicio" class="relative overflow-hidden border-b border-zinc-800/80">
+            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-500/15 via-zinc-950 to-zinc-950 pointer-events-none"></div>
+            <div class="relative max-w-3xl mx-auto px-4 pt-12 pb-14 sm:pt-16 sm:pb-20 text-center">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-5">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                    La Albatalía, Murcia
+                </div>
+                <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+                    Tu corte de pelo en <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-amber-500">SALOURI</span>
+                </h1>
+                <p class="text-zinc-400 text-base sm:text-lg max-w-xl mx-auto mb-8">
+                    Reserva tu hora desde el móvil en segundos. Sin esperas, rápido y al mejor precio.
+                </p>
+
+                <!-- Single Service Highlight Card -->
+                <div class="max-w-sm mx-auto bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5 mb-8 shadow-xl flex items-center justify-between">
+                    <div class="flex items-center gap-3.5 text-left">
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+                            <i data-lucide="scissors" class="w-6 h-6 text-amber-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-white text-lg">Corte de pelo</h2>
+                            <p class="text-zinc-400 text-xs flex items-center gap-1">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i> Duración: 1 hora
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-2xl font-extrabold text-amber-400">5€</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <a href="#reservar" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-zinc-950 font-bold text-base transition shadow-lg shadow-amber-500/25">
+                        <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+                        Pedir Cita Ahora
+                    </a>
+                    <a href="https://wa.me/34663562963?text=Hola%20SALOURI%2C%20tengo%20una%20duda%20sobre%20las%20citas." target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 font-semibold text-base transition">
+                        <i data-lucide="message-circle" class="w-5 h-5 text-emerald-400"></i>
+                        WhatsApp
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Booking Section -->
+        <section id="reservar" class="max-w-3xl mx-auto px-4 py-12 sm:py-16">
+            <div class="mb-6">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Pedir Cita</h2>
+                <p class="text-zinc-400 text-sm mt-1">Elige el día, la hora libre y deja tu nombre y teléfono.</p>
+            </div>
+
+            <form id="bookingForm" class="bg-zinc-900/80 border border-zinc-800 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6">
+                <!-- Step 1: Date -->
+                <div>
+                    <label for="bookingDate" class="block text-sm font-semibold text-zinc-200 mb-2">
+                        1. Elige el día
+                    </label>
+                    <input type="date" id="bookingDate" required
+                        class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3.5 text-white outline-none transition">
+                    <p id="dayInfoText" class="text-xs text-zinc-400 mt-2"></p>
+                </div>
+
+                <!-- Step 2: Time Slots -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-sm font-semibold text-zinc-200">
+                            2. Elige la hora (1 hora por corte)
+                        </label>
+                        <span class="text-xs text-zinc-500">Corte — 5€</span>
+                    </div>
+                    <div id="timeSlotsContainer" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                        <!-- Slots injected dynamically -->
+                    </div>
+                    <input type="hidden" id="selectedTime" required>
+                </div>
+
+                <!-- Step 3: Client Info -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-zinc-800/80">
+                    <div>
+                        <label for="clientName" class="block text-sm font-semibold text-zinc-200 mb-2">
+                            3. Tu nombre
+                        </label>
+                        <input type="text" id="clientName" required placeholder="Ej. Carlos"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3.5 text-white placeholder:text-zinc-600 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="clientPhone" class="block text-sm font-semibold text-zinc-200 mb-2">
+                            4. Tu teléfono / WhatsApp
+                        </label>
+                        <input type="tel" id="clientPhone" required placeholder="Ej. 600 123 456"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3.5 text-white placeholder:text-zinc-600 outline-none transition">
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="w-full py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-zinc-950 font-extrabold text-base transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    Confirmar Cita — 5€
+                </button>
+            </form>
+        </section>
+
+        <!-- Schedule & Location Section -->
+        <section id="contacto" class="max-w-3xl mx-auto px-4 pb-16">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Hours -->
+                <div class="bg-zinc-900/70 border border-zinc-800 rounded-3xl p-6">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
+                            <i data-lucide="clock" class="w-5 h-5 text-amber-400"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Horario</h3>
+                    </div>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between items-center border-b border-zinc-800/80 pb-2.5">
+                            <span class="text-zinc-300">Lunes, Miércoles y Viernes</span>
+                            <span class="font-semibold text-amber-400">15:00 – 20:00</span>
+                        </li>
+                        <li class="flex justify-between items-center border-b border-zinc-800/80 pb-2.5">
+                            <span class="text-zinc-300">Sábado y Domingo</span>
+                            <span class="font-semibold text-amber-400">12:00 – 20:00</span>
+                        </li>
+                        <li class="flex justify-between items-center">
+                            <span class="text-zinc-500">Martes y Jueves</span>
+                            <span class="font-semibold text-rose-400">Cerrado</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Location & Contact -->
+                <div class="bg-zinc-900/70 border border-zinc-800 rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
+                                <i data-lucide="map-pin" class="w-5 h-5 text-amber-400"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">Dónde estamos</h3>
+                        </div>
+                        <p class="text-zinc-200 font-medium text-sm">Carril Torre Verrugas, 16</p>
+                        <p class="text-zinc-400 text-sm mb-4">La Albatalía, Murcia</p>
+                    </div>
+                    <div class="flex flex-col gap-2.5">
+                        <a href="https://www.google.com/maps/search/?api=1&query=Carril+Torre+Verrugas+16+La+Albatalia+Murcia" target="_blank" rel="noopener noreferrer"
+                            class="w-full py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+                            <i data-lucide="navigation" class="w-4 h-4 text-amber-400"></i>
+                            Abrir en Google Maps
+                        </a>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <a href="tel:+34663562963" class="py-2.5 px-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="phone" class="w-4 h-4 text-amber-400"></i>
+                                Llamar
+                            </a>
+                            <a href="https://wa.me/34663562963" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer (clean, no visible admin buttons) -->
+    <footer class="border-t border-zinc-800/80 bg-zinc-950 py-6 text-center text-xs text-zinc-500 px-4">
+        <p>© 2026 SALOURI Barbería — La Albatalía, Murcia · +34 663 56 29 63</p>
+    </footer>
+
+    <!-- Modal: Booking Confirmation -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-3xl p-6 text-center shadow-2xl">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-4">
+                <i data-lucide="check" class="w-7 h-7 text-emerald-400"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-white mb-1">¡Cita confirmada!</h3>
+            <p class="text-zinc-400 text-sm mb-5">Tu hora ya está reservada en SALOURI.</p>
+            <div id="confirmSummary" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 text-left text-sm space-y-2 mb-5"></div>
+            <div class="flex flex-col gap-2.5">
+                <a id="confirmWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
+                    class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 transition">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    Enviar datos por WhatsApp
+                </a>
+                <button id="closeConfirmModalBtn" class="w-full py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-semibold text-sm transition">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: My Bookings (Client) -->
+    <div id="myBookingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-md bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="calendar-check" class="w-5 h-5 text-amber-400"></i>
+                    Mis Citas
+                </h3>
+                <button id="closeMyBookingsBtn" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="myBookingsList" class="overflow-y-auto space-y-3 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Reschedule Booking (Client) -->
+    <div id="rescheduleModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-white">Cambiar Cita</h3>
+                <button id="closeRescheduleBtn" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="rescheduleForm" class="space-y-4">
+                <div>
+                    <label for="rescheduleDate" class="block text-sm font-semibold text-zinc-200 mb-1.5">Nueva fecha</label>
+                    <input type="date" id="rescheduleDate" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-zinc-200 mb-1.5">Nueva hora</label>
+                    <div id="rescheduleSlotsContainer" class="grid grid-cols-3 gap-2"></div>
+                    <input type="hidden" id="rescheduleSelectedTime" required>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm transition">
+                    Guardar Cambio
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Admin PIN Auth (only opened via ?admin=1 or #admin) -->
+    <div id="adminAuthModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-zinc-900 border border-zinc-800 rounded-3xl p-6 text-center shadow-2xl">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mb-3">
+                <i data-lucide="shield-check" class="w-6 h-6 text-amber-400"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-white mb-1">Acceso Barbero</h3>
+            <p class="text-zinc-400 text-xs mb-4">Introduce tu clave PIN para entrar.</p>
+            <form id="adminAuthForm" class="space-y-3">
+                <input type="password" id="adminPinInput" inputmode="numeric" maxlength="8" placeholder="••••" required
+                    class="w-full text-center text-xl tracking-[0.4em] bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-4 py-3 text-white outline-none">
+                <p id="adminAuthError" class="hidden text-xs text-rose-400 font-medium">PIN incorrecto. Inténtalo de nuevo.</p>
+                <div class="flex gap-2">
+                    <button type="button" id="closeAdminAuthBtn" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-zinc-300 text-sm font-semibold">Cancelar</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-zinc-950 text-sm font-bold">Entrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Admin Panel (Barber Management) -->
+    <div id="adminPanelModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-lg bg-zinc-900 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[90vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-5 h-5 text-amber-400"></i>
+                        Panel Barbero
+                    </h3>
+                    <p class="text-xs text-zinc-400">Gestiona citas y bloquea horas ocupadas</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="toggleAlertsBtn" title="Activar notificaciones" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold flex items-center gap-1.5">
+                        <i data-lucide="bell" class="w-4 h-4 text-amber-400"></i>
+                        <span id="alertsStatusText">Alertas</span>
+                    </button>
+                    <button id="closeAdminPanelBtn" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-zinc-950 rounded-2xl mb-4">
+                <button id="tabBookingsBtn" class="py-2 rounded-xl bg-amber-500 text-zinc-950 text-sm font-bold transition">Citas</button>
+                <button id="tabBlocksBtn" class="py-2 rounded-xl text-zinc-400 hover:text-white text-sm font-semibold transition">Bloquear Horas</button>
+            </div>
+
+            <!-- Tab: All Bookings -->
+            <div id="adminBookingsTab" class="overflow-y-auto space-y-3 pr-1 flex-1"></div>
+
+            <!-- Tab: Block Hours / Days -->
+            <div id="adminBlocksTab" class="hidden overflow-y-auto space-y-4 pr-1 flex-1">
+                <form id="addBlockForm" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-400 mb-1">Fecha</label>
+                            <input type="date" id="blockDateInput" required class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-400 mb-1">Hora o Día</label>
+                            <select id="blockTimeSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                                <option value="ALL_DAY">Todo el día</option>
+                                <option value="12:00">12:00</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                                <option value="18:00">18:00</option>
+                                <option value="19:00">19:00</option>
+                            </select>
+                        </div>
+                    </div>
+                    <input type="text" id="blockReasonInput" placeholder="Motivo opcional (ej. Médico, ocupado...)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none">
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-bold transition">
+                        Bloquear
+                    </button>
+                </form>
+                <div id="adminBlocksList" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl text-sm font-semibold shadow-2xl border"></div>
+
+    <script>
+        // ============================================================
+        // CONFIGURACIÓN DE SALOURI
+        // ============================================================
+        const BARBER_PHONE = '34663562963';
+        const ADMIN_SECRET_PIN = '2468'; // Cambia este PIN por el que quiera tu amigo
+        const STORAGE_KEY = 'salouri_shared_state_v1';
+        const MY_IDS_KEY = 'salouri_my_booking_ids_v1';
+
+        // Horario por día de la semana (0 = Domingo, 1 = Lunes, ..., 6 = Sábado)
+        // Cada corte dura 1 hora, así que la última cita empieza a las 19:00
+        const SCHEDULE = {
+            1: { name: 'Lunes', hours: ['15:00', '16:00', '17:00', '18:00', '19:00'] },
+            2: null, // Martes cerrado
+            3: { name: 'Miércoles', hours: ['15:00', '16:00', '17:00', '18:00', '19:00'] },
+            4: null, // Jueves cerrado
+            5: { name: 'Viernes', hours: ['15:00', '16:00', '17:00', '18:00', '19:00'] },
+            6: { name: 'Sábado', hours: ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'] },
+            0: { name: 'Domingo', hours: ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'] }
+        };
+
+        // Estado en memoria sincronizado con localStorage
+        let state = loadState();
+        let isAdminUnlocked = sessionStorage.getItem('salouri_admin_ok') === '1';
+        let alertsEnabled = localStorage.getItem('salouri_alerts_enabled') === '1';
+        let reschedulingBooking = null;
+
+        // Referencias DOM
+        const bookingDateInput = document.getElementById('bookingDate');
+        const dayInfoText = document.getElementById('dayInfoText');
+        const timeSlotsContainer = document.getElementById('timeSlotsContainer');
+        const selectedTimeInput = document.getElementById('selectedTime');
+        const bookingForm = document.getElementById('bookingForm');
+        const clientNameInput = document.getElementById('clientName');
+        const clientPhoneInput = document.getElementById('clientPhone');
+
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmSummary = document.getElementById('confirmSummary');
+        const confirmWhatsappBtn = document.getElementById('confirmWhatsappBtn');
+        const closeConfirmModalBtn = document.getElementById('closeConfirmModalBtn');
+
+        const openMyBookingsBtn = document.getElementById('openMyBookingsBtn');
+        const myBookingsBadge = document.getElementById('myBookingsBadge');
+        const myBookingsModal = document.getElementById('myBookingsModal');
+        const closeMyBookingsBtn = document.getElementById('closeMyBookingsBtn');
+        const myBookingsList = document.getElementById('myBookingsList');
+
+        const rescheduleModal = document.getElementById('rescheduleModal');
+        const closeRescheduleBtn = document.getElementById('closeRescheduleBtn');
+        const rescheduleForm = document.getElementById('rescheduleForm');
+        const rescheduleDateInput = document.getElementById('rescheduleDate');
+        const rescheduleSlotsContainer = document.getElementById('rescheduleSlotsContainer');
+        const rescheduleSelectedTimeInput = document.getElementById('rescheduleSelectedTime');
+
+        const adminAuthModal = document.getElementById('adminAuthModal');
+        const adminAuthForm = document.getElementById('adminAuthForm');
+        const adminPinInput = document.getElementById('adminPinInput');
+        const adminAuthError = document.getElementById('adminAuthError');
+        const closeAdminAuthBtn = document.getElementById('closeAdminAuthBtn');
+
+        const adminPanelModal = document.getElementById('adminPanelModal');
+        const closeAdminPanelBtn = document.getElementById('closeAdminPanelBtn');
+        const toggleAlertsBtn = document.getElementById('toggleAlertsBtn');
+        const alertsStatusText = document.getElementById('alertsStatusText');
+        const tabBookingsBtn = document.getElementById('tabBookingsBtn');
+        const tabBlocksBtn = document.getElementById('tabBlocksBtn');
+        const adminBookingsTab = document.getElementById('adminBookingsTab');
+        const adminBlocksTab = document.getElementById('adminBlocksTab');
+        const addBlockForm = document.getElementById('addBlockForm');
+        const blockDateInput = document.getElementById('blockDateInput');
+        const blockTimeSelect = document.getElementById('blockTimeSelect');
+        const blockReasonInput = document.getElementById('blockReasonInput');
+        const adminBlocksList = document.getElementById('adminBlocksList');
+
+        // ============================================================
+        // UTILIDADES
+        // ============================================================
+        function getTodayStr() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function isPastDate(dateStr) {
+            return dateStr < getTodayStr();
+        }
+
+        function getDaySchedule(dateStr) {
+            if (!dateStr) return null;
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const date = new Date(y, m - 1, d);
+            return SCHEDULE[date.getDay()] || null;
+        }
+
+        function formatDateES(dateStr) {
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { bookings: [], blocks: [] };
+        }
+
+        function persistSharedState(eventType, payload) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+            updateMyBookingsBadge();
+            if (eventType && alertsEnabled) {
+                triggerBarberAlert(eventType, payload);
+            }
+        }
+
+        function getMyBookingIds() {
+            try {
+                return JSON.parse(localStorage.getItem(MY_IDS_KEY) || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function setMyBookingIds(ids) {
+            localStorage.setItem(MY_IDS_KEY, JSON.stringify(ids));
+            updateMyBookingsBadge();
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl text-sm font-semibold shadow-2xl border transition ${
+                type === 'error'
+                    ? 'bg-rose-950 border-rose-500/50 text-rose-200'
+                    : 'bg-emerald-950 border-emerald-500/50 text-emerald-200'
+            }`;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function updateMyBookingsBadge() {
+            const myIds = getMyBookingIds();
+            const count = state.bookings.filter(b => myIds.includes(b.id)).length;
+            if (count > 0) {
+                myBookingsBadge.textContent = count;
+                myBookingsBadge.classList.remove('hidden');
+            } else {
+                myBookingsBadge.classList.add('hidden');
+            }
+        }
+
+        function isSlotBlockedOrTaken(date, time, ignoreBookingId = null) {
+            const fullDayBlock = state.blocks.some(b => b.date === date && b.time === 'ALL_DAY');
+            if (fullDayBlock) return 'DAY_BLOCKED';
+            const timeBlock = state.blocks.some(b => b.date === date && b.time === time);
+            if (timeBlock) return 'BLOCKED';
+            const taken = state.bookings.some(b => b.date === date && b.time === time && b.id !== ignoreBookingId);
+            if (taken) return 'TAKEN';
+            return null;
+        }
+
+        function findNextOpenDate() {
+            const d = new Date();
+            for (let i = 0; i < 14; i++) {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                const str = `${y}-${m}-${day}`;
+                if (getDaySchedule(str)) return str;
+                d.setDate(d.getDate() + 1);
+            }
+            return getTodayStr();
+        }
+
+        // ============================================================
+        // RENDER DE HORAS DISPONIBLES
+        // ============================================================
+        function renderTimeSlots(dateStr) {
+            selectedTimeInput.value = '';
+            timeSlotsContainer.innerHTML = '';
+
+            if (!dateStr || isPastDate(dateStr)) {
+                dayInfoText.textContent = 'Selecciona una fecha válida (hoy o posterior).';
+                return;
+            }
+
+            const schedule = getDaySchedule(dateStr);
+            if (!schedule) {
+                dayInfoText.innerHTML = '<span class="text-rose-400 font-semibold">Cerrado</span> — Martes y jueves no abrimos.';
+                timeSlotsContainer.innerHTML = '<div class="col-span-full py-4 text-center rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-400 text-sm">No hay citas disponibles este día.</div>';
+                return;
+            }
+
+            const fullDayBlock = state.blocks.find(b => b.date === dateStr && b.time === 'ALL_DAY');
+            if (fullDayBlock) {
+                dayInfoText.innerHTML = `<span class="text-rose-400 font-semibold">Día no disponible</span>${fullDayBlock.reason ? ' — ' + fullDayBlock.reason : ''}`;
+                timeSlotsContainer.innerHTML = '<div class="col-span-full py-4 text-center rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-400 text-sm">El barbero ha bloqueado este día.</div>';
+                return;
+            }
+
+            dayInfoText.textContent = `${schedule.name} — Horario de ${schedule.hours[0]} a 20:00 (1 hora por corte)`;
+
+            schedule.hours.forEach(hour => {
+                const status = isSlotBlockedOrTaken(dateStr, hour);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = hour;
+
+                if (status) {
+                    btn.disabled = true;
+                    btn.className = 'py-3 rounded-xl text-sm font-semibold border border-zinc-800 bg-zinc-950 text-zinc-600 line-through cursor-not-allowed';
+                } else {
+                    btn.className = 'slot-btn py-3 rounded-xl text-sm font-bold border border-zinc-700 bg-zinc-950 text-zinc-200 hover:border-amber-500 hover:text-amber-400 transition';
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.slot-btn').forEach(b => {
+                            b.classList.remove('bg-amber-500', 'text-zinc-950', 'border-amber-500');
+                            b.classList.add('bg-zinc-950', 'text-zinc-200', 'border-zinc-700');
+                        });
+                        btn.classList.remove('bg-zinc-950', 'text-zinc-200', 'border-zinc-700');
+                        btn.classList.add('bg-amber-500', 'text-zinc-950', 'border-amber-500');
+                        selectedTimeInput.value = hour;
+                    });
+                }
+                timeSlotsContainer.appendChild(btn);
+            });
+        }
+
+        function renderRescheduleTimeSlots(dateStr, ignoreBookingId) {
+            rescheduleSelectedTimeInput.value = '';
+            rescheduleSlotsContainer.innerHTML = '';
+            const schedule = getDaySchedule(dateStr);
+            if (!schedule) {
+                rescheduleSlotsContainer.innerHTML = '<div class="col-span-full py-3 text-center text-xs text-rose-400">Cerrado este día.</div>';
+                return;
+            }
+            schedule.hours.forEach(hour => {
+                const status = isSlotBlockedOrTaken(dateStr, hour, ignoreBookingId);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = hour;
+                if (status) {
+                    btn.disabled = true;
+                    btn.className = 'py-2.5 rounded-xl text-xs font-semibold border border-zinc-800 bg-zinc-950 text-zinc-600 line-through';
+                } else {
+                    btn.className = 'resched-btn py-2.5 rounded-xl text-xs font-bold border border-zinc-700 bg-zinc-950 text-zinc-200 hover:border-amber-500 transition';
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.resched-btn').forEach(b => {
+                            b.classList.remove('bg-amber-500', 'text-zinc-950', 'border-amber-500');
+                        });
+                        btn.classList.add('bg-amber-500', 'text-zinc-950', 'border-amber-500');
+                        rescheduleSelectedTimeInput.value = hour;
+                    });
+                }
+                rescheduleSlotsContainer.appendChild(btn);
+            });
+        }
+
+        // ============================================================
+        // CREAR / CAMBIAR / CANCELAR CITAS (CLIENTE)
+        // ============================================================
+        bookingDateInput.addEventListener('change', (e) => renderTimeSlots(e.target.value));
+
+        bookingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const date = bookingDateInput.value;
+            const time = selectedTimeInput.value;
+            const name = clientNameInput.value.trim();
+            const phone = clientPhoneInput.value.trim();
+
+            if (!date || !time) {
+                showToast('Por favor, elige un día y una hora libre.', 'error');
+                return;
+            }
+            if (isSlotBlockedOrTaken(date, time)) {
+                showToast('Esa hora ya no está disponible.', 'error');
+                renderTimeSlots(date);
+                return;
+            }
+
+            const booking = {
+                id: `bk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                date,
+                time,
+                name,
+                phone,
+                service: 'Corte de pelo',
+                price: 5
+            };
+
+            state.bookings.push(booking);
+            state.bookings.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+            const myIds = getMyBookingIds();
+            myIds.push(booking.id);
+            setMyBookingIds(myIds);
+
+            persistSharedState('booking_created', booking);
+            renderTimeSlots(date);
+            bookingForm.reset();
+            bookingDateInput.value = date;
+            selectedTimeInput.value = '';
+
+            // Mostrar modal de confirmación
+            confirmSummary.innerHTML = `
+                <div class="flex justify-between"><span class="text-zinc-400">Servicio:</span><span class="font-semibold text-white">Corte de pelo (5€)</span></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Fecha:</span><span class="font-semibold text-white">${formatDateES(date)}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Hora:</span><span class="font-semibold text-amber-400">${time}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Nombre:</span><span class="font-semibold text-white">${name}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Teléfono:</span><span class="font-semibold text-white">${phone}</span></div>
+            `;
+            const waText = encodeURIComponent(`Hola SALOURI, acabo de pedir cita para un corte de pelo (5€):\n📅 Día: ${formatDateES(date)}\n🕒 Hora: ${time}\n👤 Nombre: ${name}\n📱 Tel: ${phone}`);
+            confirmWhatsappBtn.href = `https://wa.me/${BARBER_PHONE}?text=${waText}`;
+            confirmModal.classList.remove('hidden');
+        });
+
+        closeConfirmModalBtn.addEventListener('click', () => confirmModal.classList.add('hidden'));
+
+        // Mis Citas
+        function renderMyBookings() {
+            const myIds = getMyBookingIds();
+            const list = state.bookings.filter(b => myIds.includes(b.id));
+            if (list.length === 0) {
+                myBookingsList.innerHTML = '<div class="py-8 text-center text-zinc-500 text-sm">Aún no tienes citas reservadas.</div>';
+                return;
+            }
+            myBookingsList.innerHTML = list.map(b => `
+                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-bold text-white">${formatDateES(b.date)} · <span class="text-amber-400">${b.time}</span></p>
+                            <p class="text-xs text-zinc-400">Corte de pelo — 5€ · ${b.name}</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="openReschedule('${b.id}')" class="py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-semibold transition">
+                            Cambiar cita
+                        </button>
+                        <button onclick="cancelBooking('${b.id}', true)" class="py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-semibold transition">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        openMyBookingsBtn.addEventListener('click', () => {
+            renderMyBookings();
+            myBookingsModal.classList.remove('hidden');
+        });
+        closeMyBookingsBtn.addEventListener('click', () => myBookingsModal.classList.add('hidden'));
+
+        window.openReschedule = function(id) {
+            const b = state.bookings.find(item => item.id === id);
+            if (!b) return;
+            reschedulingBooking = b;
+            rescheduleDateInput.min = getTodayStr();
+            rescheduleDateInput.value = b.date;
+            renderRescheduleTimeSlots(b.date, b.id);
+            myBookingsModal.classList.add('hidden');
+            rescheduleModal.classList.remove('hidden');
+        };
+
+        closeRescheduleBtn.addEventListener('click', () => rescheduleModal.classList.add('hidden'));
+        rescheduleDateInput.addEventListener('change', (e) => {
+            if (reschedulingBooking) renderRescheduleTimeSlots(e.target.value, reschedulingBooking.id);
+        });
+
+        rescheduleForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!reschedulingBooking) return;
+            const newDate = rescheduleDateInput.value;
+            const newTime = rescheduleSelectedTimeInput.value;
+            if (!newDate || !newTime) {
+                showToast('Elige nueva fecha y hora.', 'error');
+                return;
+            }
+            const oldDate = reschedulingBooking.date;
+            const oldTime = reschedulingBooking.time;
+            reschedulingBooking.date = newDate;
+            reschedulingBooking.time = newTime;
+            state.bookings.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+            persistSharedState('booking_updated', reschedulingBooking);
+            renderTimeSlots(bookingDateInput.value);
+            rescheduleModal.classList.add('hidden');
+            showToast('Cita cambiada correctamente.');
+
+            const msg = encodeURIComponent(`Hola SALOURI, he cambiado mi cita:\nAntes: ${formatDateES(oldDate)} a las ${oldTime}\nAhora: ${formatDateES(newDate)} a las ${newTime}\n👤 ${reschedulingBooking.name}`);
+            window.open(`https://wa.me/${BARBER_PHONE}?text=${msg}`, '_blank');
+        });
+
+        window.cancelBooking = function(id, notifyWA = false) {
+            const b = state.bookings.find(item => item.id === id);
+            if (!b) return;
+            state.bookings = state.bookings.filter(item => item.id !== id);
+            setMyBookingIds(getMyBookingIds().filter(x => x !== id));
+            persistSharedState('booking_cancelled', b);
+            renderMyBookings();
+            renderAdminBookings();
+            renderTimeSlots(bookingDateInput.value);
+            showToast('Cita cancelada.');
+
+            if (notifyWA) {
+                const msg = encodeURIComponent(`Hola SALOURI, he cancelado mi cita del ${formatDateES(b.date)} a las ${b.time} (${b.name}).`);
+                window.open(`https://wa.me/${BARBER_PHONE}?text=${msg}`, '_blank');
+            }
+        };
+
+        // ============================================================
+        // PANEL BARBERO (SOLO VÍA ?admin=1 o #admin + PIN)
+        // ============================================================
+        function openAdminAuthOrPanel() {
+            if (isAdminUnlocked) {
+                openAdminPanel();
+            } else {
+                adminAuthError.classList.add('hidden');
+                adminPinInput.value = '';
+                adminAuthModal.classList.remove('hidden');
+                setTimeout(() => adminPinInput.focus(), 100);
+            }
+        }
+
+        function closeAdminAuth() {
+            adminAuthModal.classList.add('hidden');
+        }
+
+        closeAdminAuthBtn.addEventListener('click', closeAdminAuth);
+        adminAuthForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (adminPinInput.value.trim() === ADMIN_SECRET_PIN) {
+                isAdminUnlocked = true;
+                sessionStorage.setItem('salouri_admin_ok', '1');
+                closeAdminAuth();
+                openAdminPanel();
+            } else {
+                adminAuthError.classList.remove('hidden');
+                adminPinInput.select();
+            }
+        });
+
+        function openAdminPanel() {
+            blockDateInput.min = getTodayStr();
+            blockDateInput.value = bookingDateInput.value || getTodayStr();
+            renderAdminBookings();
+            renderAdminBlocks();
+            updateAlertsButton();
+            adminPanelModal.classList.remove('hidden');
+        }
+
+        closeAdminPanelBtn.addEventListener('click', () => adminPanelModal.classList.add('hidden'));
+
+        tabBookingsBtn.addEventListener('click', () => {
+            tabBookingsBtn.className = 'py-2 rounded-xl bg-amber-500 text-zinc-950 text-sm font-bold transition';
+            tabBlocksBtn.className = 'py-2 rounded-xl text-zinc-400 hover:text-white text-sm font-semibold transition';
+            adminBookingsTab.classList.remove('hidden');
+            adminBlocksTab.classList.add('hidden');
+        });
+
+        tabBlocksBtn.addEventListener('click', () => {
+            tabBlocksBtn.className = 'py-2 rounded-xl bg-amber-500 text-zinc-950 text-sm font-bold transition';
+            tabBookingsBtn.className = 'py-2 rounded-xl text-zinc-400 hover:text-white text-sm font-semibold transition';
+            adminBlocksTab.classList.remove('hidden');
+            adminBookingsTab.classList.add('hidden');
+        });
+
+        function renderAdminBookings() {
+            if (state.bookings.length === 0) {
+                adminBookingsTab.innerHTML = '<div class="py-8 text-center text-zinc-500 text-sm">No hay citas registradas.</div>';
+                return;
+            }
+            adminBookingsTab.innerHTML = state.bookings.map(b => `
+                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-bold text-white">${formatDateES(b.date)} · <span class="text-amber-400">${b.time}</span></p>
+                            <p class="text-sm text-zinc-300">${b.name} — ${b.phone}</p>
+                        </div>
+                        <button onclick="cancelBooking('${b.id}', false)" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-semibold hover:bg-rose-500/25">Cancelar</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <a href="tel:${b.phone}" class="flex-1 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 text-xs font-semibold text-center">Llamar</a>
+                        <a href="https://wa.me/34${b.phone.replace(/\D/g, '').slice(-9)}" target="_blank" class="flex-1 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold text-center">WhatsApp</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminBlocks() {
+            if (state.blocks.length === 0) {
+                adminBlocksList.innerHTML = '<div class="py-4 text-center text-zinc-500 text-xs">No hay horas ni días bloqueados.</div>';
+                return;
+            }
+            adminBlocksList.innerHTML = state.blocks.map(blk => `
+                <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5">
+                    <div>
+                        <p class="text-sm font-semibold text-white">${formatDateES(blk.date)} · <span class="text-rose-400">${blk.time === 'ALL_DAY' ? 'Todo el día' : blk.time}</span></p>
+                        ${blk.reason ? `<p class="text-xs text-zinc-500">${blk.reason}</p>` : ''}
+                    </div>
+                    <button onclick="removeBlock('${blk.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold">Quitar</button>
+                </div>
+            `).join('');
+        }
+
+        addBlockForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const date = blockDateInput.value;
+            const time = blockTimeSelect.value;
+            const reason = blockReasonInput.value.trim();
+
+            if (!date || isPastDate(date)) {
+                showToast('Elige una fecha válida.', 'error');
+                return;
+            }
+            if (!getDaySchedule(date)) {
+                showToast('Ese día la barbería ya está cerrada.', 'error');
+                return;
+            }
+            if (state.blocks.some(b => b.date === date && b.time === time)) {
+                showToast('Ese bloqueo ya existe.', 'error');
+                return;
+            }
+
+            state.blocks.push({ id: `blk_${Date.now()}`, date, time, reason });
+            persistSharedState();
+            blockReasonInput.value = '';
+            renderAdminBlocks();
+            renderTimeSlots(bookingDateInput.value);
+            showToast(time === 'ALL_DAY' ? 'Día bloqueado.' : `Hora ${time} bloqueada.`);
+        });
+
+        window.removeBlock = function(id) {
+            state.blocks = state.blocks.filter(b => b.id !== id);
+            persistSharedState();
+            renderAdminBlocks();
+            renderTimeSlots(bookingDateInput.value);
+            showToast('Bloqueo eliminado.');
+        };
+
+        // Alertas / Notificaciones
+        function updateAlertsButton() {
+            alertsStatusText.textContent = alertsEnabled ? 'Activas' : 'Alertas';
+            toggleAlertsBtn.className = alertsEnabled
+                ? 'px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5'
+                : 'px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold flex items-center gap-1.5';
+        }
+
+        toggleAlertsBtn.addEventListener('click', async () => {
+            alertsEnabled = !alertsEnabled;
+            localStorage.setItem('salouri_alerts_enabled', alertsEnabled ? '1' : '0');
+            if (alertsEnabled && 'Notification' in window && Notification.permission !== 'granted') {
+                await Notification.requestPermission();
+            }
+            updateAlertsButton();
+            showToast(alertsEnabled ? 'Alertas activadas.' : 'Alertas desactivadas.');
+        });
+
+        function triggerBarberAlert(type, b) {
+            const titles = {
+                booking_created: 'Nueva cita en SALOURI',
+                booking_updated: 'Cita modificada',
+                booking_cancelled: 'Cita cancelada'
+            };
+            const body = `${formatDateES(b.date)} a las ${b.time} — ${b.name}`;
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(titles[type] || 'SALOURI', { body });
+            }
+        }
+
+        // ============================================================
+        // INICIALIZACIÓN
+        // ============================================================
+        const defaultDate = findNextOpenDate();
+        bookingDateInput.min = getTodayStr();
+        bookingDateInput.value = defaultDate;
+        renderTimeSlots(defaultDate);
+        updateMyBookingsBadge();
+        lucide.createIcons();
+
+        // Abrir panel de barbero SOLO si se entra con ?admin=1 o #admin
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('admin') === '1' || window.location.hash === '#admin') {
+            openAdminAuthOrPanel();
+        }
+    </script>
+</body>
+</html>
