@@ -1021,13 +1021,13 @@
             const title = titles[type] || 'SALOURI';
             const priority = type === 'booking_created' ? 'high' : 'default';
             const tags = type === 'booking_cancelled' ? 'x' : 'scissors';
-            const message = `${formatDateES(b.date)} a las ${b.time}\nCliente: ${b.name}\nTel: ${b.phone}`;
-            const url = `https://ntfy.sh/${NTFY_TOPIC}?title=${encodeURIComponent(title)}&priority=${priority}&tags=${tags}`;
+            const message = `${formatDateES(b.date)} a las ${b.time} — ${b.name} (${b.phone})`;
+            const url = `https://ntfy.sh/${NTFY_TOPIC}/publish?title=${encodeURIComponent(title)}&message=${encodeURIComponent(message)}&priority=${priority}&tags=${tags}`;
             try {
                 await fetch(url, {
-                    method: 'POST',
+                    method: 'GET',
                     mode: 'no-cors',
-                    body: message
+                    keepalive: true
                 });
             } catch (err) {
                 console.error('Error enviando notificación push:', err);
