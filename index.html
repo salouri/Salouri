@@ -341,7 +341,6 @@
                         Panel Barbero
                     </h3>
                     <p class="text-xs text-zinc-400">Gestiona citas y bloquea horas ocupadas</p>
-                    <p id="cloudStatusText" class="text-[11px] text-amber-400 mt-0.5">Nube: conectando...</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button id="toggleAlertsBtn" title="Activar notificaciones" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold flex items-center gap-1.5">
@@ -413,6 +412,7 @@
         const BARBER_PHONE = '34663562963';
         const ADMIN_SECRET_PIN = '2468'; // Cambia este PIN por el que quiera tu amigo
         const MY_IDS_KEY = 'salouri_my_booking_ids_v1';
+        const NTFY_TOPIC = 'salouri-citas-8492'; // Canal de notificaciones push (ntfy.sh)
 
         // Inicialización de la base de datos en la nube
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'salouri-barberia';
@@ -505,7 +505,6 @@
         const blockTimeSelect = document.getElementById('blockTimeSelect');
         const blockReasonInput = document.getElementById('blockReasonInput');
         const adminBlocksList = document.getElementById('adminBlocksList');
-        const cloudStatusText = document.getElementById('cloudStatusText');
 
         // ============================================================
         // UTILIDADES
@@ -537,8 +536,11 @@
         // Guarda el estado compartido en la nube para que TODOS los móviles lo vean al instante
         async function persistSharedState(eventType, payload) {
             updateMyBookingsBadge();
-            if (eventType && alertsEnabled) {
-                triggerBarberAlert(eventType, payload);
+            if (eventType && payload) {
+                sendPushNotification(eventType, payload);
+                if (alertsEnabled) {
+                    triggerBarberAlert(eventType, payload);
+                }
             }
             if (!currentUser || !stateDocRef) {
                 showToast('Conectando con la nube...', 'error');
@@ -550,16 +552,8 @@
                     blocks: state.blocks,
                     updatedAt: Date.now()
                 });
-                if (cloudStatusText) {
-                    cloudStatusText.textContent = 'Nube: sincronizado';
-                    cloudStatusText.className = 'text-[11px] text-emerald-400 mt-0.5';
-                }
             } catch (err) {
                 console.error('Error al guardar en la nube:', err);
-                if (cloudStatusText) {
-                    cloudStatusText.textContent = 'Nube: error al guardar';
-                    cloudStatusText.className = 'text-[11px] text-rose-400 mt-0.5';
-                }
                 showToast('No se pudo sincronizar con la nube.', 'error');
             }
         }
@@ -1016,10 +1010,32 @@
             }
         }
 
+        // Envía notificación push real al móvil del barbero vía ntfy.sh
+        async function sendPushNotification(type, b) {
+            if (!NTFY_TOPIC) return;
+            const titles = {
+                booking_created: 'Nueva cita en SALOURI',
+                booking_updated: 'Cita modificada en SALOURI',
+                booking_cancelled: 'Cita cancelada en SALOURI'
+            };
+            const message = `${formatDateES(b.date)} a las ${b.time}\nCliente: ${b.name}\nTel: ${b.phone}`;
+            try {
+                await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+                    method: 'POST',
+                    headers: {
+                        'Title': titles[type] || 'SALOURI',
+                        'Priority': type === 'booking_created' ? 'high' : 'default',
+                        'Tags': type === 'booking_cancelled' ? 'x' : 'scissors'
+                    },
+                    body: message
+                });
+            } catch (err) {
+                console.error('Error enviando notificación push:', err);
+            }
+        }
+
         // ============================================================
         // INICIALIZACIÓN
-        // ============================================================
-        // INICIALIZACIÓN Y SINCRONIZACIÓN EN TIEMPO REAL
         // ============================================================
         const defaultDate = findNextOpenDate();
         bookingDateInput.min = getTodayStr();
@@ -1037,11 +1053,6 @@
                 }
                 currentUser = auth.currentUser;
                 if (!currentUser) return;
-
-                if (cloudStatusText) {
-                    cloudStatusText.textContent = 'Nube: conectada';
-                    cloudStatusText.className = 'text-[11px] text-emerald-400 mt-0.5';
-                }
 
                 // Ruta pública compartida para todos los clientes y el barbero
                 stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'salouri', 'state');
@@ -1075,18 +1086,10 @@
                     },
                     (error) => {
                         console.error('Error escuchando cambios en tiempo real:', error);
-                        if (cloudStatusText) {
-                            cloudStatusText.textContent = 'Error de lectura en Firestore';
-                            cloudStatusText.className = 'text-[11px] text-rose-400 mt-0.5';
-                        }
                     }
                 );
             } catch (err) {
                 console.error('Error de autenticación en la nube:', err);
-                if (cloudStatusText) {
-                    cloudStatusText.textContent = 'Nube: sin conexión';
-                    cloudStatusText.className = 'text-[11px] text-rose-400 mt-0.5';
-                }
             }
         }
 
