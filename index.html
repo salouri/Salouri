@@ -1018,15 +1018,15 @@
                 booking_updated: 'Cita modificada en SALOURI',
                 booking_cancelled: 'Cita cancelada en SALOURI'
             };
+            const title = titles[type] || 'SALOURI';
+            const priority = type === 'booking_created' ? 'high' : 'default';
+            const tags = type === 'booking_cancelled' ? 'x' : 'scissors';
             const message = `${formatDateES(b.date)} a las ${b.time}\nCliente: ${b.name}\nTel: ${b.phone}`;
+            const url = `https://ntfy.sh/${NTFY_TOPIC}?title=${encodeURIComponent(title)}&priority=${priority}&tags=${tags}`;
             try {
-                await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+                await fetch(url, {
                     method: 'POST',
-                    headers: {
-                        'Title': titles[type] || 'SALOURI',
-                        'Priority': type === 'booking_created' ? 'high' : 'default',
-                        'Tags': type === 'booking_cancelled' ? 'x' : 'scissors'
-                    },
+                    mode: 'no-cors',
                     body: message
                 });
             } catch (err) {
