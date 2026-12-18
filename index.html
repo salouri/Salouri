@@ -398,14 +398,41 @@
     <!-- Toast Notification -->
     <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl text-sm font-semibold shadow-2xl border"></div>
 
-    <script>
+    <script type="module">
+        // ============================================================
+        // IMPORTACIONES PARA SINCRONIZACIÓN EN LA NUBE (TIEMPO REAL)
+        // ============================================================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         // ============================================================
         // CONFIGURACIÓN DE SALOURI
         // ============================================================
         const BARBER_PHONE = '34663562963';
         const ADMIN_SECRET_PIN = '2468'; // Cambia este PIN por el que quiera tu amigo
-        const STORAGE_KEY = 'salouri_shared_state_v1';
         const MY_IDS_KEY = 'salouri_my_booking_ids_v1';
+
+        // Inicialización de la base de datos en la nube
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'salouri-barberia';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : {
+                apiKey: "AIzaSyBcmNEJF19YVEvi0AFZ4s6NvZ4FhnY7BCw",
+                authDomain: "salouri-cba5d.firebaseapp.com",
+                projectId: "salouri-cba5d",
+                storageBucket: "salouri-cba5d.firebasestorage.app",
+                messagingSenderId: "608797356268",
+                appId: "1:608797356268:web:9866cebf7565cebd2b35c9",
+                measurementId: "G-SMJJMP31DN"
+            };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let currentUser = null;
+        let stateDocRef = null;
+        let unsubscribeState = null;
 
         // Horario por día de la semana (0 = Domingo, 1 = Lunes, ..., 6 = Sábado)
         // Cada corte dura 1 hora, así que la última cita empieza a las 19:00
@@ -419,11 +446,17 @@
             0: { name: 'Domingo', hours: ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'] }
         };
 
-        // Estado en memoria sincronizado con localStorage
-        let state = loadState();
+        // Estado en memoria sincronizado en tiempo real con la nube
+        let state = { bookings: [], blocks: [] };
         let isAdminUnlocked = sessionStorage.getItem('salouri_admin_ok') === '1';
         let alertsEnabled = localStorage.getItem('salouri_alerts_enabled') === '1';
         let reschedulingBooking = null;
+        let myBookingIds = [];
+        try {
+            myBookingIds = JSON.parse(localStorage.getItem(MY_IDS_KEY) || '[]');
+        } catch (e) {
+            myBookingIds = [];
+        }
 
         // Referencias DOM
         const bookingDateInput = document.getElementById('bookingDate');
@@ -499,34 +532,37 @@
             return `${d}/${m}/${y}`;
         }
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) return JSON.parse(raw);
-            } catch (e) {}
-            return { bookings: [], blocks: [] };
-        }
-
-        function persistSharedState(eventType, payload) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {}
+        // Guarda el estado compartido en la nube para que TODOS los móviles lo vean al instante
+        async function persistSharedState(eventType, payload) {
             updateMyBookingsBadge();
             if (eventType && alertsEnabled) {
                 triggerBarberAlert(eventType, payload);
             }
-        }
-
-        function getMyBookingIds() {
+            if (!currentUser || !stateDocRef) {
+                showToast('Conectando con la nube...', 'error');
+                return;
+            }
             try {
-                return JSON.parse(localStorage.getItem(MY_IDS_KEY) || '[]');
-            } catch (e) {
-                return [];
+                await setDoc(stateDocRef, {
+                    bookings: state.bookings,
+                    blocks: state.blocks,
+                    updatedAt: Date.now()
+                });
+            } catch (err) {
+                console.error('Error al guardar en la nube:', err);
+                showToast('No se pudo sincronizar con la nube.', 'error');
             }
         }
 
+        function getMyBookingIds() {
+            return myBookingIds;
+        }
+
         function setMyBookingIds(ids) {
-            localStorage.setItem(MY_IDS_KEY, JSON.stringify(ids));
+            myBookingIds = ids;
+            try {
+                localStorage.setItem(MY_IDS_KEY, JSON.stringify(ids));
+            } catch (e) {}
             updateMyBookingsBadge();
         }
 
@@ -973,12 +1009,65 @@
         // ============================================================
         // INICIALIZACIÓN
         // ============================================================
+        // INICIALIZACIÓN Y SINCRONIZACIÓN EN TIEMPO REAL
+        // ============================================================
         const defaultDate = findNextOpenDate();
         bookingDateInput.min = getTodayStr();
         bookingDateInput.value = defaultDate;
         renderTimeSlots(defaultDate);
         updateMyBookingsBadge();
         lucide.createIcons();
+
+        async function initCloudSync() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) return;
+
+                // Ruta pública compartida para todos los clientes y el barbero
+                stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'salouri', 'state');
+
+                if (unsubscribeState) unsubscribeState();
+                unsubscribeState = onSnapshot(
+                    stateDocRef,
+                    (snapshot) => {
+                        if (snapshot.exists()) {
+                            const data = snapshot.data();
+                            state = {
+                                bookings: Array.isArray(data.bookings) ? data.bookings : [],
+                                blocks: Array.isArray(data.blocks) ? data.blocks : []
+                            };
+                        } else {
+                            state = { bookings: [], blocks: [] };
+                        }
+                        // Refrescar la pantalla automáticamente con los últimos cambios
+                        renderTimeSlots(bookingDateInput.value);
+                        updateMyBookingsBadge();
+                        if (!myBookingsModal.classList.contains('hidden')) {
+                            renderMyBookings();
+                        }
+                        if (!adminPanelModal.classList.contains('hidden')) {
+                            renderAdminBookings();
+                            renderAdminBlocks();
+                        }
+                        if (reschedulingBooking && !rescheduleModal.classList.contains('hidden')) {
+                            renderRescheduleTimeSlots(rescheduleDateInput.value, reschedulingBooking.id);
+                        }
+                    },
+                    (error) => {
+                        console.error('Error escuchando cambios en tiempo real:', error);
+                    }
+                );
+            } catch (err) {
+                console.error('Error de autenticación en la nube:', err);
+            }
+        }
+
+        initCloudSync();
 
         // Abrir panel de barbero SOLO si se entra con ?admin=1 o #admin
         const params = new URLSearchParams(window.location.search);
