@@ -1019,18 +1019,13 @@
                 booking_cancelled: 'Cita cancelada en SALOURI'
             };
             const title = titles[type] || 'SALOURI';
-            const priority = type === 'booking_created' ? 'high' : 'default';
-            const tags = type === 'booking_cancelled' ? 'x' : 'scissors';
-            const message = `${formatDateES(b.date)} a las ${b.time} — ${b.name} (${b.phone})`;
-            const url = `https://ntfy.sh/${NTFY_TOPIC}/publish?title=${encodeURIComponent(title)}&message=${encodeURIComponent(message)}&priority=${priority}&tags=${tags}`;
+            const message = `${formatDateES(b.date)} a las ${b.time} - ${b.name} (${b.phone})`;
+            const url = `https://ntfy.sh/${NTFY_TOPIC}/publish?title=${encodeURIComponent(title)}&message=${encodeURIComponent(message)}`;
             try {
-                // Método 1: Image ping (no afectado por CORS, igual que abrir el enlace en el navegador)
-                const img = new Image();
-                img.src = `${url}&_t=${Date.now()}`;
-                // Método 2: Fetch keepalive como respaldo
                 await fetch(url, {
                     method: 'GET',
                     mode: 'no-cors',
+                    referrerPolicy: 'no-referrer',
                     keepalive: true
                 });
             } catch (err) {
