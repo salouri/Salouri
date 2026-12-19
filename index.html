@@ -1024,6 +1024,10 @@
             const message = `${formatDateES(b.date)} a las ${b.time} — ${b.name} (${b.phone})`;
             const url = `https://ntfy.sh/${NTFY_TOPIC}/publish?title=${encodeURIComponent(title)}&message=${encodeURIComponent(message)}&priority=${priority}&tags=${tags}`;
             try {
+                // Método 1: Image ping (no afectado por CORS, igual que abrir el enlace en el navegador)
+                const img = new Image();
+                img.src = `${url}&_t=${Date.now()}`;
+                // Método 2: Fetch keepalive como respaldo
                 await fetch(url, {
                     method: 'GET',
                     mode: 'no-cors',
