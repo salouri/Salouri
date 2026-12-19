@@ -1020,12 +1020,15 @@
             };
             const title = titles[type] || 'SALOURI';
             const message = `${formatDateES(b.date)} a las ${b.time} - ${b.name} (${b.phone})`;
-            const url = `https://ntfy.sh/${NTFY_TOPIC}/publish?title=${encodeURIComponent(title)}&message=${encodeURIComponent(message)}`;
             try {
-                await fetch(url, {
-                    method: 'GET',
-                    mode: 'no-cors',
-                    referrerPolicy: 'no-referrer',
+                await fetch('https://ntfy.sh/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify({
+                        topic: NTFY_TOPIC,
+                        title,
+                        message
+                    }),
                     keepalive: true
                 });
             } catch (err) {
